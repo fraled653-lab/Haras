@@ -973,14 +973,24 @@
                 </section>
                 <section class="space-y-3"><h4 class="font-bold text-sm text-amber-900 border-b border-amber-100 pb-2">2. Développement et modèle</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <label>Taille / évolution<input id="foal-height" class="foal-field" placeholder="Taille et dates de mesure"></label>
-                        <label>Poids / évolution<input id="foal-weight" class="foal-field" placeholder="Poids et dates de pesée"></label>
+                        <label>Dernière taille connue<input id="foal-height" class="foal-field" placeholder="Ex. 125 cm"></label>
+                        <label>Dernier poids connu<input id="foal-weight" class="foal-field" placeholder="Ex. 280 kg"></label>
                         <label>Robe / marques<input id="foal-coat" class="foal-field"></label>
                         <label>Modèle / conformation<select id="foal-conformation" class="foal-field"><option value="">À évaluer</option><option>Excellent</option><option>Très bon</option><option>Bon</option><option>À suivre</option></select></label>
                         <label>Locomotion / allures<input id="foal-movement" class="foal-field" placeholder="Pas, trot, équilibre…"></label>
                         <label>Comportement<input id="foal-temperament" class="foal-field" placeholder="Curiosité, tempérament, sociabilité…"></label>
                     </div>
                     <label>Appréciation du modèle et points de valorisation<textarea id="foal-model-notes" rows="2" class="foal-field"></textarea></label>
+                </section>
+                <section class="space-y-3 bg-amber-50/60 border border-amber-200 rounded-xl p-4">
+                    <div><h4 class="font-bold text-sm text-amber-900">Courbe de croissance — poids et taille</h4><p class="text-[11px] text-amber-800">Ajoute une mesure datée à chaque pesée ou contrôle. L'historique est conservé dans le dossier du poulain.</p></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Date de mesure<input id="foal-measure-date" type="date" class="foal-field"></label>
+                        <label>Taille (cm)<input id="foal-measure-height" type="number" min="0" step="0.1" class="foal-field" placeholder="Ex. 125"></label>
+                        <label>Poids (kg)<input id="foal-measure-weight" type="number" min="0" step="0.1" class="foal-field" placeholder="Ex. 280"></label>
+                    </div>
+                    <div class="flex justify-end"><button type="button" onclick="addFoalMeasurement()" class="px-3 py-2 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold">Enregistrer cette mesure</button></div>
+                    <div id="foal-growth-chart" class="space-y-3"></div>
                 </section>
                 <section class="space-y-3"><h4 class="font-bold text-sm text-amber-900 border-b border-amber-100 pb-2">3. Santé et suivi vétérinaire</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3136,10 +3146,79 @@
             const mares = state.horses.filter(h => h.activiteId === 'poulinieres');
             document.getElementById('foal-mare').innerHTML = '<option value="">Mère non renseignée</option>' + mares.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.nom)}</option>`).join('');
             FOAL_FIELDS.forEach(key => { const input = document.getElementById('foal-' + key); if (input) input.value = record?.[key] ?? ''; });
-            document.getElementById('foal-modal-subtitle').textContent = record ? 'Modification du dossier de ' + (record.name || 'poulain') : 'Nouveau dossier — préparation aux ventes';
+            const measureDate = document.getElementById('foal-measure-date');
+            if (measureDate) measureDate.value = new Date().toISOString().slice(0, 10);
+            ['foal-measure-height','foal-measure-weight'].forEach(id => { const input = document.getElementById(id); if (input) input.value = ''; });
+            renderFoalGrowthChart(record);
+            document.getElementById('foal-modal-subtitle').textContent = record ? 'Modification du dossier de ' + (record.name || 'poulain') : 'Nouveau dossier — enregistre d’abord le poulain pour suivre sa croissance';
             document.getElementById('modal-foal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
         }
+        function renderFoalGrowthChart(record) {
+            const container = document.getElementById('foal-growth-chart');
+            if (!container) return;
+            const measurements = (record?.measurements || []).slice().sort((a,b) => a.date.localeCompare(b.date));
+            if (!measurements.length) {
+                container.innerHTML = '<p class="text-xs text-amber-900 bg-white rounded-lg border border-amber-100 p-3">Aucune mesure enregistrée pour le moment.</p>';
+                return;
+            }
+            const drawChart = (label, key, unit, color) => {
+                const points = measurements.filter(m => Number.isFinite(Number(m[key])) && m[key] !== '' && m[key] !== null);
+                if (!points.length) return '';
+                const width = 620, height = 190, left = 48, right = 16, top = 18, bottom = 38;
+                const values = points.map(p => Number(p[key]));
+                const min = Math.min(...values), max = Math.max(...values);
+                const pad = (max - min) * .15 || Math.max(max * .08, 1);
+                const low = Math.max(0, min - pad), high = max + pad || 1;
+                const x = i => left + (points.length === 1 ? (width-left-right)/2 : i*(width-left-right)/(points.length-1));
+                const y = v => top + (high-v)*(height-top-bottom)/(high-low);
+                const polyline = points.map((p,i) => x(i)+','+y(Number(p[key]))).join(' ');
+                return `<div class="bg-white rounded-lg border border-amber-100 p-3">
+                    <div class="text-xs font-bold text-amber-900 mb-1">${label} (${unit})</div>
+                    <div class="overflow-x-auto"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Évolution ${label}" class="w-full" style="min-width:280px">
+                        <line x1="${left}" y1="${top}" x2="${left}" y2="${height-bottom}" stroke="#d6d3d1"/>
+                        <line x1="${left}" y1="${height-bottom}" x2="${width-right}" y2="${height-bottom}" stroke="#d6d3d1"/>
+                        <polyline points="${polyline}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        ${points.map((p,i)=>`<circle cx="${x(i)}" cy="${y(Number(p[key]))}" r="4" fill="${color}"><title>${escapeHTML(p.date)} : ${Number(p[key])} ${unit}</title></circle><text x="${x(i)}" y="${y(Number(p[key]))-9}" text-anchor="middle" font-size="10" fill="#44403c">${Number(p[key])}</text><text x="${x(i)}" y="${height-12}" text-anchor="middle" font-size="9" fill="#78716c">${escapeHTML(p.date.slice(5))}</text>`).join('')}
+                    </svg></div>
+                </div>`;
+            };
+            container.innerHTML = drawChart('Poids','weight','kg','#b45309') + drawChart('Taille','height','cm','#0f766e') + `
+                <div class="overflow-x-auto"><table class="w-full text-xs bg-white rounded-lg"><thead><tr class="text-left border-b"><th class="p-2">Date</th><th class="p-2">Poids (kg)</th><th class="p-2">Taille (cm)</th><th class="p-2"></th></tr></thead><tbody>
+                ${measurements.slice().reverse().map(m=>`<tr class="border-b border-amber-50"><td class="p-2">${escapeHTML(m.date)}</td><td class="p-2">${m.weight === '' || m.weight == null ? '—' : escapeHTML(String(m.weight))}</td><td class="p-2">${m.height === '' || m.height == null ? '—' : escapeHTML(String(m.height))}</td><td class="p-2 text-right"><button type="button" onclick="deleteFoalMeasurement('${escapeHTML(m.id)}')" class="text-red-700 hover:underline">Supprimer</button></td></tr>`).join('')}
+                </tbody></table></div>`;
+        }
+        function addFoalMeasurement() {
+            const recordId = document.getElementById('foal-record-id')?.value;
+            const record = state.foalRecords?.find(r => r.id === recordId);
+            if (!record) { showToast('Enregistre d’abord la fiche du poulain'); return; }
+            const date = document.getElementById('foal-measure-date').value;
+            const height = document.getElementById('foal-measure-height').value;
+            const weight = document.getElementById('foal-measure-weight').value;
+            if (!date || (height === '' && weight === '')) { showToast('Indique une date et au moins le poids ou la taille'); return; }
+            if (!Array.isArray(record.measurements)) record.measurements = [];
+            record.measurements.push({id:'measure-'+Date.now(),date,height:height === '' ? '' : Number(height),weight:weight === '' ? '' : Number(weight)});
+            if (height !== '') record.height = height + ' cm';
+            if (weight !== '') record.weight = weight + ' kg';
+            record.updatedAt = new Date().toISOString();
+            saveState();
+            document.getElementById('foal-measure-height').value = '';
+            document.getElementById('foal-measure-weight').value = '';
+            renderFoalGrowthChart(record);
+            renderAll();
+            showToast('Mesure de croissance enregistrée');
+        }
+        function deleteFoalMeasurement(measurementId) {
+            const recordId = document.getElementById('foal-record-id')?.value;
+            const record = state.foalRecords?.find(r => r.id === recordId);
+            if (!record || !Array.isArray(record.measurements)) return;
+            record.measurements = record.measurements.filter(m => m.id !== measurementId);
+            record.updatedAt = new Date().toISOString();
+            saveState();
+            renderFoalGrowthChart(record);
+            renderAll();
+        }
+
         function saveFoalRecord(event) {
             event.preventDefault();
             if (!Array.isArray(state.foalRecords)) state.foalRecords = [];
