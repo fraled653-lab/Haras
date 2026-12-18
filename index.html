@@ -3121,8 +3121,8 @@
                     </div>
                     ${records.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${records.map(r => `
                         <div class="bg-white border border-amber-100 rounded-xl p-3 flex items-center justify-between gap-2">
-                            <div class="min-w-0"><div class="font-bold text-sm text-gray-800 truncate">${escapeHTML(r.name || 'Poulain sans nom')}</div><div class="text-[10px] text-gray-500 truncate">${escapeHTML(r.mareName || 'Mère non renseignée')} · ${escapeHTML(r['sale-status'] || 'En préparation')}</div></div>
-                            <button type="button" onclick="openFoalRecord('${escapeHTML(r.id)}')" class="flex-shrink-0 px-3 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold">Ouvrir le dossier</button>
+                            <div class="min-w-0"><div class="font-bold text-sm text-gray-800 truncate">${escapeHTML(r.name || 'Poulain sans nom')}</div></div>
+                            <button type="button" onclick="openFoalRecord('${escapeHTML(r.id)}')" class="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-[11px] font-semibold transition"><i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> Fiche</button>
                         </div>`).join('')}</div>` : '<p class="text-xs text-amber-900 bg-white rounded-xl p-3 border border-amber-100">Aucun poulain enregistré. Clique sur « Ajouter un poulain » pour créer son dossier de vente.</p>'}
                 </section>`;
         }
