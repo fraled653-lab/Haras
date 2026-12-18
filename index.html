@@ -873,16 +873,6 @@
                         <input type="text" id="horse-proprio" list="owner-options" required placeholder="ex: Élevage Haras des Amis" class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:border-haras-red">
                     </div>
                 </div>
-                <div>
-                    <label class="block font-semibold text-haras-greyDark mb-1">Sexe *</label>
-                    <select id="horse-sexe" required onchange="toggleHorsePregnancyFields()" class="w-full sm:w-1/2 px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:border-haras-red bg-white">
-                        <option value="">Sélectionner</option>
-                        <option value="jument">Jument</option>
-                        <option value="hongre">Hongre</option>
-                        <option value="etalon">Étalon</option>
-                    </select>
-                </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block font-semibold text-haras-greyDark mb-1">Activité affectée *</label>
@@ -2869,7 +2859,6 @@
                 document.getElementById('horse-id').value = h.id;
                 document.getElementById('horse-nom').value = h.nom;
                 document.getElementById('horse-proprio').value = h.proprio;
-                document.getElementById('horse-sexe').value = h.sexe || '';
                 selectAct.value = h.activiteId;
                 document.getElementById('horse-date').value = h.dateEntree || '';
                 document.getElementById('horse-date-echeance').value = h.dateEcheance || '';
@@ -2894,17 +2883,13 @@
         }
 
         function toggleHorsePregnancyFields() {
-            const sexInput = document.getElementById('horse-sexe');
             const section = document.getElementById('horse-pregnancy-section');
             const checkbox = document.getElementById('horse-jument-pleine');
             const dateInput = document.getElementById('horse-date-terme');
-            if (!sexInput || !section || !checkbox || !dateInput) return;
             const activityInput = document.getElementById('horse-activite');
-            // L'activité Poulinières est réservée aux juments : le sexe est automatiquement ajusté.
-            if (activityInput && activityInput.value === 'poulinieres') {
-                sexInput.value = 'jument';
-            }
-            const isBroodmare = sexInput.value === 'jument' && activityInput && activityInput.value === 'poulinieres';
+            if (!section || !checkbox || !dateInput || !activityInput) return;
+            // Poulinières étant réservée aux juments, le suivi reproduction dépend uniquement de l'activité.
+            const isBroodmare = activityInput.value === 'poulinieres';
             section.classList.toggle('hidden', !isBroodmare);
             if (!isBroodmare) {
                 checkbox.checked = false;
@@ -2927,7 +2912,6 @@
             const id = document.getElementById('horse-id').value;
             const nom = document.getElementById('horse-nom').value.trim();
             const proprio = document.getElementById('horse-proprio').value.trim();
-            const sexe = document.getElementById('horse-sexe').value;
             const activiteId = document.getElementById('horse-activite').value;
             const dateEntree = document.getElementById('horse-date').value;
             const dateEcheance = document.getElementById('horse-date-echeance').value;
@@ -2965,7 +2949,7 @@
                         });
                     }
                     Object.assign(h, {
-                        nom, proprio, sexe, activiteId, dateEntree, dateEcheance, dateSortie,
+                        nom, proprio, activiteId, dateEntree, dateEcheance, dateSortie,
                         dateMarechal, dateVaccin, dateVermifuge, jumentPleine, dateTerme, tarifPerso, notes
                     });
                 }
@@ -2973,7 +2957,7 @@
             } else {
                 state.horses.push({
                     id: 'h-' + Date.now(),
-                    nom, proprio, sexe, activiteId, dateEntree, dateEcheance, dateSortie,
+                    nom, proprio, activiteId, dateEntree, dateEcheance, dateSortie,
                     dateMarechal, dateVaccin, dateVermifuge, jumentPleine, dateTerme, tarifPerso, notes
                 });
                 logHorseMovement({
