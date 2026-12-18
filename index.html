@@ -3225,7 +3225,7 @@
             if (!container) return;
             const photos = (record?.photoHistory || []).slice().sort((a,b) => b.date.localeCompare(a.date));
             container.innerHTML = photos.length ? photos.map(photo => {
-                const safeUrl = /^https?:\\/\\//i.test(photo.url || '') ? photo.url : '';
+                const safeUrl = /^https?:\/\//i.test(photo.url || '') ? photo.url : '';
                 return `<article class="bg-white rounded-xl border border-amber-100 p-2 space-y-2">
                     ${safeUrl ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHTML(safeUrl)}" alt="Photo du poulain du ${escapeHTML(photo.date)}" class="w-full h-36 object-cover rounded-lg" loading="lazy"></a>` : '<div class="h-20 rounded-lg bg-amber-50 flex items-center justify-center text-xs text-amber-800">Lien photo indisponible</div>'}
                     <div class="text-xs font-bold text-amber-900">${escapeHTML(photo.date)}</div>
@@ -3241,7 +3241,7 @@
             const date = document.getElementById('foal-photo-date').value;
             const url = document.getElementById('foal-photo-url').value.trim();
             const note = document.getElementById('foal-photo-note').value.trim();
-            if (!date || !/^https?:\\/\\//i.test(url)) { showToast('Indique une date et un lien de photo http(s) valide'); return; }
+            if (!date || !/^https?:\/\//i.test(url)) { showToast('Indique une date et un lien de photo http(s) valide'); return; }
             if (!Array.isArray(record.photoHistory)) record.photoHistory = [];
             record.photoHistory.push({id:'photo-'+Date.now(),date,url,note});
             record.updatedAt = new Date().toISOString();
