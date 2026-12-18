@@ -1256,6 +1256,21 @@
                 state.selectedActivityId = state.activities[0].id;
                 changed = true;
             }
+            // Garantit la présence de l'activité Poulinières dans les comptes déjà initialisés.
+            // Ne remplace jamais les activités ou tarifs personnalisés existants.
+            if (!state.activities.some(a => a.id === 'poulinieres')) {
+                state.activities.push({
+                    id: 'poulinieres',
+                    nom: 'Poulinières',
+                    tarifJour: 13,
+                    tarifMois: 390,
+                    nbActuel: (state.horses || []).filter(h => h.activiteId === 'poulinieres').length,
+                    nbVise: 5,
+                    description: 'Pension élevage pour juments poulinières.',
+                    chargesJour: { aliments: 3.5, complements_paille: 0, foin: 1.8, conso_equip: 0 }
+                });
+                changed = true;
+            }
             const budget = [
                 ['61321','Loyers','fixe',27600,true],['616',"Primes d'assurances",'fixe',6165,true],['6226 / autres','Honoraires et services extérieurs','fixe',7829,false],
                 ['63','Impôts, taxes et versements assimilés','fixe',864,true],['64','Rémunérations et charges sociales','fixe',2928,true],['681','Dotations aux amortissements','fixe',7175,false],
