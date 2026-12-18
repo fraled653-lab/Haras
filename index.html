@@ -530,6 +530,7 @@
                     <div id="catalogue-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </div>
             </div>
+            <div id="foal-dossiers-container"></div>
         </section>
 
         <!-- TAB 4: FICHE DÉDIÉE PAR ACTIVITÉ -->
@@ -2060,6 +2061,8 @@
             renderFixedCharges(totals);
             renderOperationalMatrix();
             renderCatalogueVente();
+            const foalDossiersContainer = document.getElementById('foal-dossiers-container');
+            if (foalDossiersContainer) foalDossiersContainer.innerHTML = renderFoalDossiers();
             renderActivityTabs();
             renderTargetHorsesPanel();
             renderMovementsTab();
@@ -2836,7 +2839,7 @@
                             </div>
                         ` : `<p class="text-xs text-pink-900 py-2">Aucune jument enregistrée dans Poulinières. Ajoute une jument pour créer automatiquement son dossier gynécologique.</p>`}
                         ${renderGynecologyCalendar(actHorses)}
-                        ${renderFoalDossiers(actHorses)}
+
                     </section>
                 ` : ''}
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -3110,9 +3113,9 @@
         }
 
         const FOAL_FIELDS = ["name","sex","birth","mare","sire","breed","ueln","breeder","owner","pedigree","height","weight","coat","conformation","movement","temperament","model-notes","vet","vet-date","vet-next","vaccines","worming","farrier","papers","health-status","weaning","medical","handling","care","transport","social","sale-status","price","floor","sale-date","channel","contact","ad","photos","videos","documents","prospects","notes"];
-        function renderFoalDossiers(mares) {
+        function renderFoalDossiers() {
             if (!Array.isArray(state.foalRecords)) state.foalRecords = [];
-            const records = state.foalRecords.filter(r => !r.mareId || mares.some(m => m.id === r.mareId));
+            const records = state.foalRecords;
             return `
                 <section class="mt-4 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
