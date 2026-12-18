@@ -991,6 +991,16 @@
                     </div>
                     <div class="flex justify-end"><button type="button" onclick="addFoalMeasurement()" class="px-3 py-2 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold">Enregistrer cette mesure</button></div>
                     <div id="foal-growth-chart" class="space-y-3"></div>
+                    <div class="border-t border-amber-200 pt-3 space-y-3">
+                        <div><h4 class="font-bold text-sm text-amber-900">Photos datées — évolution du poulain</h4><p class="text-[11px] text-amber-800">Ajoute un lien vers une photo avec sa date et une courte observation.</p></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label>Date de la photo<input id="foal-photo-date" type="date" class="foal-field"></label>
+                            <label class="sm:col-span-2">Lien de la photo<input id="foal-photo-url" type="url" class="foal-field" placeholder="https://…"></label>
+                        </div>
+                        <label>Observation<textarea id="foal-photo-note" rows="2" class="foal-field" placeholder="Évolution du modèle, état, progrès…"></textarea></label>
+                        <div class="flex justify-end"><button type="button" onclick="addFoalPhoto()" class="px-3 py-2 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold">Ajouter la photo</button></div>
+                        <div id="foal-photo-history" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                    </div>
                 </section>
                 <section class="space-y-3"><h4 class="font-bold text-sm text-amber-900 border-b border-amber-100 pb-2">3. Santé et suivi vétérinaire</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3146,20 +3156,42 @@
             const mares = state.horses.filter(h => h.activiteId === 'poulinieres');
             document.getElementById('foal-mare').innerHTML = '<option value="">Mère non renseignée</option>' + mares.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.nom)}</option>`).join('');
             FOAL_FIELDS.forEach(key => { const input = document.getElementById('foal-' + key); if (input) input.value = record?.[key] ?? ''; });
+            const today = new Date().toISOString().slice(0, 10);
             const measureDate = document.getElementById('foal-measure-date');
-            if (measureDate) measureDate.value = new Date().toISOString().slice(0, 10);
-            ['foal-measure-height','foal-measure-weight'].forEach(id => { const input = document.getElementById(id); if (input) input.value = ''; });
+            if (measureDate) measureDate.value = today;
+            const photoDate = document.getElementById('foal-photo-date');
+            if (photoDate) photoDate.value = today;
+            ['foal-measure-height','foal-measure-weight','foal-photo-url','foal-photo-note'].forEach(id => { const input = document.getElementById(id); if (input) input.value = ''; });
             renderFoalGrowthChart(record);
+            renderFoalPhotos(record);
             document.getElementById('foal-modal-subtitle').textContent = record ? 'Modification du dossier de ' + (record.name || 'poulain') : 'Nouveau dossier — enregistre d’abord le poulain pour suivre sa croissance';
             document.getElementById('modal-foal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
+        }
+        function getFoalAgeAtDate(birthDate, referenceDate) {
+            if (!birthDate || !referenceDate) return '';
+            const birth = new Date(birthDate + 'T00:00:00');
+            const ref = new Date(referenceDate + 'T00:00:00');
+            if (Number.isNaN(birth.getTime()) || Number.isNaN(ref.getTime()) || ref < birth) return '';
+            let months = (ref.getFullYear() - birth.getFullYear()) * 12 + ref.getMonth() - birth.getMonth();
+            if (ref.getDate() < birth.getDate()) months--;
+            const years = Math.floor(months / 12);
+            const remainingMonths = months % 12;
+            return years ? years + ' an' + (years > 1 ? 's' : '') + (remainingMonths ? ' et ' + remainingMonths + ' mois' : '') : months + ' mois';
         }
         function renderFoalGrowthChart(record) {
             const container = document.getElementById('foal-growth-chart');
             if (!container) return;
             const measurements = (record?.measurements || []).slice().sort((a,b) => a.date.localeCompare(b.date));
+            const latest = measurements[measurements.length - 1];
+            const ageNow = getFoalAgeAtDate(record?.birth, new Date().toISOString().slice(0,10));
+            const summary = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="bg-white rounded-lg border border-amber-100 p-3"><div class="text-[10px] text-amber-800">Âge actuel</div><div class="font-bold text-sm text-amber-950">${ageNow || 'Date de naissance à renseigner'}</div></div>
+                <div class="bg-white rounded-lg border border-amber-100 p-3"><div class="text-[10px] text-amber-800">Dernier poids mesuré</div><div class="font-bold text-sm text-amber-950">${latest && latest.weight !== '' && latest.weight != null ? escapeHTML(String(latest.weight)) + ' kg' : escapeHTML(record?.weight || '—')}</div></div>
+                <div class="bg-white rounded-lg border border-amber-100 p-3"><div class="text-[10px] text-amber-800">Dernière taille mesurée</div><div class="font-bold text-sm text-amber-950">${latest && latest.height !== '' && latest.height != null ? escapeHTML(String(latest.height)) + ' cm' : escapeHTML(record?.height || '—')}</div></div>
+            </div>`;
             if (!measurements.length) {
-                container.innerHTML = '<p class="text-xs text-amber-900 bg-white rounded-lg border border-amber-100 p-3">Aucune mesure enregistrée pour le moment.</p>';
+                container.innerHTML = summary + '<p class="text-xs text-amber-900 bg-white rounded-lg border border-amber-100 p-3">Aucune mesure enregistrée pour le moment.</p>';
                 return;
             }
             const drawChart = (label, key, unit, color) => {
@@ -3183,10 +3215,50 @@
                     </svg></div>
                 </div>`;
             };
-            container.innerHTML = drawChart('Poids','weight','kg','#b45309') + drawChart('Taille','height','cm','#0f766e') + `
-                <div class="overflow-x-auto"><table class="w-full text-xs bg-white rounded-lg"><thead><tr class="text-left border-b"><th class="p-2">Date</th><th class="p-2">Poids (kg)</th><th class="p-2">Taille (cm)</th><th class="p-2"></th></tr></thead><tbody>
-                ${measurements.slice().reverse().map(m=>`<tr class="border-b border-amber-50"><td class="p-2">${escapeHTML(m.date)}</td><td class="p-2">${m.weight === '' || m.weight == null ? '—' : escapeHTML(String(m.weight))}</td><td class="p-2">${m.height === '' || m.height == null ? '—' : escapeHTML(String(m.height))}</td><td class="p-2 text-right"><button type="button" onclick="deleteFoalMeasurement('${escapeHTML(m.id)}')" class="text-red-700 hover:underline">Supprimer</button></td></tr>`).join('')}
+            container.innerHTML = summary + drawChart('Poids','weight','kg','#b45309') + drawChart('Taille','height','cm','#0f766e') + `
+                <div class="overflow-x-auto"><table class="w-full text-xs bg-white rounded-lg"><thead><tr class="text-left border-b"><th class="p-2">Date</th><th class="p-2">Âge</th><th class="p-2">Poids (kg)</th><th class="p-2">Taille (cm)</th><th class="p-2"></th></tr></thead><tbody>
+                ${measurements.slice().reverse().map(m=>`<tr class="border-b border-amber-50"><td class="p-2">${escapeHTML(m.date)}</td><td class="p-2">${getFoalAgeAtDate(record?.birth,m.date) || '—'}</td><td class="p-2">${m.weight === '' || m.weight == null ? '—' : escapeHTML(String(m.weight))}</td><td class="p-2">${m.height === '' || m.height == null ? '—' : escapeHTML(String(m.height))}</td><td class="p-2 text-right"><button type="button" onclick="deleteFoalMeasurement('${escapeHTML(m.id)}')" class="text-red-700 hover:underline">Supprimer</button></td></tr>`).join('')}
                 </tbody></table></div>`;
+        }
+        function renderFoalPhotos(record) {
+            const container = document.getElementById('foal-photo-history');
+            if (!container) return;
+            const photos = (record?.photoHistory || []).slice().sort((a,b) => b.date.localeCompare(a.date));
+            container.innerHTML = photos.length ? photos.map(photo => {
+                const safeUrl = /^https?:\\/\\//i.test(photo.url || '') ? photo.url : '';
+                return `<article class="bg-white rounded-xl border border-amber-100 p-2 space-y-2">
+                    ${safeUrl ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHTML(safeUrl)}" alt="Photo du poulain du ${escapeHTML(photo.date)}" class="w-full h-36 object-cover rounded-lg" loading="lazy"></a>` : '<div class="h-20 rounded-lg bg-amber-50 flex items-center justify-center text-xs text-amber-800">Lien photo indisponible</div>'}
+                    <div class="text-xs font-bold text-amber-900">${escapeHTML(photo.date)}</div>
+                    <p class="text-[11px] text-gray-600">${escapeHTML(photo.note || '')}</p>
+                    <button type="button" onclick="deleteFoalPhoto('${escapeHTML(photo.id)}')" class="text-[11px] text-red-700 hover:underline">Supprimer</button>
+                </article>`;
+            }).join('') : '<p class="text-xs text-amber-900 bg-white rounded-lg border border-amber-100 p-3 sm:col-span-3">Aucune photo datée enregistrée.</p>';
+        }
+        function addFoalPhoto() {
+            const recordId = document.getElementById('foal-record-id')?.value;
+            const record = state.foalRecords?.find(r => r.id === recordId);
+            if (!record) { showToast('Enregistre d’abord la fiche du poulain'); return; }
+            const date = document.getElementById('foal-photo-date').value;
+            const url = document.getElementById('foal-photo-url').value.trim();
+            const note = document.getElementById('foal-photo-note').value.trim();
+            if (!date || !/^https?:\\/\\//i.test(url)) { showToast('Indique une date et un lien de photo http(s) valide'); return; }
+            if (!Array.isArray(record.photoHistory)) record.photoHistory = [];
+            record.photoHistory.push({id:'photo-'+Date.now(),date,url,note});
+            record.updatedAt = new Date().toISOString();
+            saveState();
+            document.getElementById('foal-photo-url').value = '';
+            document.getElementById('foal-photo-note').value = '';
+            renderFoalPhotos(record);
+            showToast('Photo datée ajoutée au dossier');
+        }
+        function deleteFoalPhoto(photoId) {
+            const recordId = document.getElementById('foal-record-id')?.value;
+            const record = state.foalRecords?.find(r => r.id === recordId);
+            if (!record || !Array.isArray(record.photoHistory)) return;
+            record.photoHistory = record.photoHistory.filter(photo => photo.id !== photoId);
+            record.updatedAt = new Date().toISOString();
+            saveState();
+            renderFoalPhotos(record);
         }
         function addFoalMeasurement() {
             const recordId = document.getElementById('foal-record-id')?.value;
