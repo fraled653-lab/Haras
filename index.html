@@ -947,6 +947,90 @@
         .gyn-field:focus { outline:none; border-color:#9d174d; box-shadow:0 0 0 2px #fce7f3; }
     </style>
 
+    <!-- Dossier individuel poulain - préparation aux ventes -->
+    <div id="modal-foal" class="hidden fixed inset-0 z-[65] bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-gray-200 overflow-hidden max-h-[95vh] flex flex-col">
+            <div class="bg-amber-800 text-white px-5 py-4 flex items-center justify-between flex-shrink-0">
+                <div><h3 class="font-serif-haras text-lg font-bold">Dossier du poulain</h3><p id="foal-modal-subtitle" class="text-xs text-amber-100 mt-0.5">Préparation et suivi des ventes</p></div>
+                <button type="button" onclick="closeModal('modal-foal')" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-foal" onsubmit="saveFoalRecord(event)" class="p-4 sm:p-6 space-y-5 overflow-y-auto text-xs">
+                <input type="hidden" id="foal-record-id">
+                <section class="space-y-3"><h4 class="font-bold text-sm text-amber-900 border-b border-amber-100 pb-2">1. Identification et origines</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Nom du poulain *<input id="foal-name" required class="foal-field" placeholder="Nom / nom provisoire"></label>
+                        <label>Sexe<select id="foal-sex" class="foal-field"><option value="">À renseigner</option><option>Mâle</option><option>Femelle</option><option>Hongre</option></select></label>
+                        <label>Date de naissance<input id="foal-birth" type="date" class="foal-field"></label>
+                        <label>Jument mère<select id="foal-mare" class="foal-field"></select></label>
+                        <label>Père / étalon<input id="foal-sire" class="foal-field" placeholder="Nom et origine"></label>
+                        <label>Race / stud-book<input id="foal-breed" class="foal-field"></label>
+                        <label>N° SIRE / UELN<input id="foal-ueln" class="foal-field"></label>
+                        <label>Éleveur / naisseur<input id="foal-breeder" class="foal-field"></label>
+                        <label>Propriétaire<input id="foal-owner" class="foal-field"></label>
+                    </div>
+                    <label>Pedigree détaillé et points forts des origines<textarea id="foal-pedigree" rows="2" class="foal-field" placeholder="Lignée maternelle, père, performances, indices, points de valorisation…"></textarea></label>
+                </section>
+                <section class="space-y-3"><h4 class="font-bold text-sm text-amber-900 border-b border-amber-100 pb-2">2. Développement et modèle</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Taille / évolution<input id="foal-height" class="foal-field" placeholder="Taille et dates de mesure"></label>
+                        <label>Poids / évolution<input id="foal-weight" class="foal-field" placeholder="Poids et dates de pesée"></label>
+                        <label>Robe / marques<input id="foal-coat" class="foal-field"></label>
+                        <label>Modèle / conformation<select id="foal-conformation" class="foal-field"><option value="">À évaluer</option><option>Excellent</option><option>Très bon</option><option>Bon</option><option>À suivre</option></select></label>
+                        <label>Locomotion / allures<input id="foal-movement" class="foal-field" placeholder="Pas, trot, équilibre…"></label>
+                        <label>Comportement<input id="foal-temperament" class="foal-field" placeholder="Curiosité, tempérament, sociabilité…"></label>
+                    </div>
+                    <label>Appréciation du modèle et points de valorisation<textarea id="foal-model-notes" rows="2" class="foal-field"></textarea></label>
+                </section>
+                <section class="space-y-3"><h4 class="font-bold text-sm text-amber-900 border-b border-amber-100 pb-2">3. Santé et suivi vétérinaire</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Vétérinaire référent<input id="foal-vet" class="foal-field"></label>
+                        <label>Dernier examen vétérinaire<input id="foal-vet-date" type="date" class="foal-field"></label>
+                        <label>Prochain contrôle<input id="foal-vet-next" type="date" class="foal-field"></label>
+                        <label>Vaccinations<input id="foal-vaccines" class="foal-field" placeholder="Dates et rappels"></label>
+                        <label>Vermifuges<input id="foal-worming" class="foal-field" placeholder="Dates et produits"></label>
+                        <label>Maréchalerie / parage<input id="foal-farrier" class="foal-field" placeholder="Dates et observations"></label>
+                        <label>Identification / documents<input id="foal-papers" class="foal-field" placeholder="SIRE, puce, livret, certificats"></label>
+                        <label>Statut sanitaire<select id="foal-health-status" class="foal-field"><option value="">À renseigner</option><option>RAS déclaré</option><option>Suivi en cours</option><option>Contrôle vétérinaire nécessaire</option></select></label>
+                        <label>Statut de sevrage<select id="foal-weaning" class="foal-field"><option value="">À renseigner</option><option>Avec la mère</option><option>Sevrage en préparation</option><option>Sevré</option></select></label>
+                    </div>
+                    <label>Antécédents, examens, soins et traitements (avec dates)<textarea id="foal-medical" rows="3" class="foal-field"></textarea></label>
+                </section>
+                <section class="space-y-3"><h4 class="font-bold text-sm text-amber-900 border-b border-amber-100 pb-2">4. Éducation et préparation pratique</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label>Manipulation / licol / marche en main<textarea id="foal-handling" rows="2" class="foal-field"></textarea></label>
+                        <label>Pieds / pansage / soins courants<textarea id="foal-care" rows="2" class="foal-field"></textarea></label>
+                        <label>Transport / embarquement<textarea id="foal-transport" rows="2" class="foal-field"></textarea></label>
+                        <label>Vie en groupe / environnement<textarea id="foal-social" rows="2" class="foal-field"></textarea></label>
+                    </div>
+                </section>
+                <section class="space-y-3"><h4 class="font-bold text-sm text-amber-900 border-b border-amber-100 pb-2">5. Dossier commercial et vente</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Statut commercial<select id="foal-sale-status" class="foal-field"><option>En préparation</option><option>À vendre</option><option>En présentation</option><option>Option posée</option><option>Vendu</option><option>Non commercialisé</option></select></label>
+                        <label>Prix affiché (€)<input id="foal-price" type="number" min="0" step="0.01" class="foal-field"></label>
+                        <label>Prix plancher interne (€)<input id="foal-floor" type="number" min="0" step="0.01" class="foal-field"></label>
+                        <label>Date de mise en vente<input id="foal-sale-date" type="date" class="foal-field"></label>
+                        <label>Canal / lieu de vente<input id="foal-channel" class="foal-field" placeholder="Réseaux, site, vente aux enchères…"></label>
+                        <label>Contact commercial<input id="foal-contact" class="foal-field" placeholder="Nom / téléphone / email"></label>
+                    </div>
+                    <label>Présentation commerciale / annonce<textarea id="foal-ad" rows="4" class="foal-field" placeholder="Description attractive et factuelle, origines, qualités, tempérament, aptitudes observées…"></textarea></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label>Photos (liens)<textarea id="foal-photos" rows="2" class="foal-field" placeholder="Liens vers photos"></textarea></label>
+                        <label>Vidéos (liens)<textarea id="foal-videos" rows="2" class="foal-field" placeholder="Liens vers vidéos"></textarea></label>
+                        <label>Documents commerciaux / administratifs<textarea id="foal-documents" rows="2" class="foal-field"></textarea></label>
+                        <label>Visites, prospects et relances<textarea id="foal-prospects" rows="3" class="foal-field" placeholder="Date — contact — retour — prochaine relance"></textarea></label>
+                    </div>
+                    <label>Notes internes / éléments à compléter<textarea id="foal-notes" rows="3" class="foal-field"></textarea></label>
+                </section>
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900">Les informations sanitaires et les qualités annoncées doivent être vérifiées et documentées. Le dossier centralise les éléments utiles à la présentation du poulain ; il ne remplace ni les documents officiels ni les constats vétérinaires.</div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100 sticky bottom-0 bg-white">
+                    <button type="button" onclick="closeModal('modal-foal')" class="px-4 py-2 rounded-xl border border-gray-300 text-haras-greyDark">Fermer</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white font-semibold">Enregistrer le dossier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <style>.foal-field{display:block;width:100%;margin-top:.3rem;padding:.55rem .65rem;border:1px solid #d1d5db;border-radius:.65rem;background:#fff;color:#3D3D3D;font-size:12px}.foal-field:focus{outline:none;border-color:#92400e;box-shadow:0 0 0 2px #fef3c7}</style>
+
     <!-- Modal 4: Add / Edit Horse in Activity -->
     <div id="modal-horse" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden max-h-[92vh] flex flex-col">
@@ -2752,6 +2836,7 @@
                             </div>
                         ` : `<p class="text-xs text-pink-900 py-2">Aucune jument enregistrée dans Poulinières. Ajoute une jument pour créer automatiquement son dossier gynécologique.</p>`}
                         ${renderGynecologyCalendar(actHorses)}
+                        ${renderFoalDossiers(actHorses)}
                     </section>
                 ` : ''}
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -3022,6 +3107,51 @@
             if (!Array.isArray(state.gynecologyCalendarEvents)) return;
             state.gynecologyCalendarEvents = state.gynecologyCalendarEvents.filter(e => e.id !== eventId);
             saveState(); renderAll(); showToast('Rendez-vous supprimé du calendrier');
+        }
+
+        const FOAL_FIELDS = ["name","sex","birth","mare","sire","breed","ueln","breeder","owner","pedigree","height","weight","coat","conformation","movement","temperament","model-notes","vet","vet-date","vet-next","vaccines","worming","farrier","papers","health-status","weaning","medical","handling","care","transport","social","sale-status","price","floor","sale-date","channel","contact","ad","photos","videos","documents","prospects","notes"];
+        function renderFoalDossiers(mares) {
+            if (!Array.isArray(state.foalRecords)) state.foalRecords = [];
+            const records = state.foalRecords.filter(r => !r.mareId || mares.some(m => m.id === r.mareId));
+            return `
+                <section class="mt-4 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div><h3 class="font-serif-haras text-base font-bold text-amber-900">Dossiers des poulains — préparation aux ventes</h3><p class="text-[11px] text-amber-800">Origines, développement, santé, éducation et présentation commerciale.</p></div>
+                        <div class="flex items-center gap-2"><span class="text-xs font-semibold text-amber-900">${records.length} dossier(s)</span><button type="button" onclick="openFoalRecord()" class="px-3 py-2 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold"><i data-lucide="plus" class="w-3.5 h-3.5 inline"></i> Ajouter un poulain</button></div>
+                    </div>
+                    ${records.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${records.map(r => `
+                        <div class="bg-white border border-amber-100 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div class="min-w-0"><div class="font-bold text-sm text-gray-800 truncate">${escapeHTML(r.name || 'Poulain sans nom')}</div><div class="text-[10px] text-gray-500 truncate">${escapeHTML(r.mareName || 'Mère non renseignée')} · ${escapeHTML(r['sale-status'] || 'En préparation')}</div></div>
+                            <button type="button" onclick="openFoalRecord('${escapeHTML(r.id)}')" class="flex-shrink-0 px-3 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold">Ouvrir le dossier</button>
+                        </div>`).join('')}</div>` : '<p class="text-xs text-amber-900 bg-white rounded-xl p-3 border border-amber-100">Aucun poulain enregistré. Clique sur « Ajouter un poulain » pour créer son dossier de vente.</p>'}
+                </section>`;
+        }
+        function openFoalRecord(recordId = null) {
+            if (!Array.isArray(state.foalRecords)) state.foalRecords = [];
+            const record = recordId ? state.foalRecords.find(r => r.id === recordId) : null;
+            document.getElementById('form-foal').reset();
+            document.getElementById('foal-record-id').value = record ? record.id : '';
+            const mares = state.horses.filter(h => h.activiteId === 'poulinieres');
+            document.getElementById('foal-mare').innerHTML = '<option value="">Mère non renseignée</option>' + mares.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.nom)}</option>`).join('');
+            FOAL_FIELDS.forEach(key => { const input = document.getElementById('foal-' + key); if (input) input.value = record?.[key] ?? ''; });
+            document.getElementById('foal-modal-subtitle').textContent = record ? 'Modification du dossier de ' + (record.name || 'poulain') : 'Nouveau dossier — préparation aux ventes';
+            document.getElementById('modal-foal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+        function saveFoalRecord(event) {
+            event.preventDefault();
+            if (!Array.isArray(state.foalRecords)) state.foalRecords = [];
+            const id = document.getElementById('foal-record-id').value;
+            const record = id ? state.foalRecords.find(r => r.id === id) : {id:'foal-' + Date.now(),createdAt:new Date().toISOString()};
+            if (!record) return;
+            FOAL_FIELDS.forEach(key => { const input = document.getElementById('foal-' + key); if (input) record[key] = input.value.trim(); });
+            const mare = state.horses.find(h => h.id === record.mare);
+            record.mareId = mare?.id || '';
+            record.mareName = mare?.nom || '';
+            record.updatedAt = new Date().toISOString();
+            if (!id) state.foalRecords.push(record);
+            saveState(); closeModal('modal-foal'); renderAll();
+            showToast('Dossier du poulain enregistré');
         }
 
         function openGynecologyRecord(horseId) {
