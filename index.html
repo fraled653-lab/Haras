@@ -525,7 +525,7 @@
                     </div>
                     <i data-lucide="chevron-down" id="catalogue-chevron" class="w-4 h-4 text-haras-grey transition-transform"></i>
                 </div>
-                <div id="foal-dossiers-container" class="p-4"></div>
+                
                 <div id="catalogue-vente-content" class="hidden p-6 space-y-4">
                     <p class="text-xs text-haras-grey">Liste détaillée des 19 articles spécifiques prévus pour la préparation des poulains aux ventes (soins, matériel de toilettage, présentation, pharmacie).</p>
                     <div id="catalogue-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -2061,8 +2061,6 @@
             renderFixedCharges(totals);
             renderOperationalMatrix();
             renderCatalogueVente();
-            const foalDossiersContainer = document.getElementById('foal-dossiers-container');
-            if (foalDossiersContainer) foalDossiersContainer.innerHTML = renderFoalDossiers();
             renderActivityTabs();
             renderTargetHorsesPanel();
             renderMovementsTab();
@@ -2814,6 +2812,7 @@
                     </div>
                 </div>
 
+                ${act.id === 'preparation_vente' ? renderFoalDossiers() : ''}
                 ${act.id === 'poulinieres' ? `
                     <section class="mt-5 bg-pink-50/70 border border-pink-200 rounded-2xl p-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
