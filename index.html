@@ -854,6 +854,99 @@
         </div>
     </div>
 
+    <!-- Fiche gynécologique individuelle des juments -->
+    <div id="modal-gynecology" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-gray-200 overflow-hidden max-h-[94vh] flex flex-col">
+            <div class="bg-pink-800 text-white px-5 py-4 flex items-center justify-between flex-shrink-0">
+                <div><h3 class="font-serif-haras text-lg font-bold">Fiche gynécologique</h3><p id="gynecology-horse-label" class="text-xs text-pink-100 mt-0.5"></p></div>
+                <button type="button" onclick="closeModal('modal-gynecology')" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-gynecology" onsubmit="saveGynecologyRecord(event)" class="p-4 sm:p-6 space-y-5 overflow-y-auto text-xs">
+                <input type="hidden" id="gynecology-horse-id">
+                <section class="space-y-3">
+                    <h4 class="font-bold text-sm text-pink-900 border-b border-pink-100 pb-2">1. Identification et suivi vétérinaire</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Race<input id="gyn-race" class="gyn-field" placeholder="Race / stud-book"></label>
+                        <label>Date de naissance<input id="gyn-birth" type="date" class="gyn-field"></label>
+                        <label>Numéro SIRE / UELN<input id="gyn-sire" class="gyn-field" placeholder="Identification"></label>
+                        <label>Vétérinaire référent<input id="gyn-vet" class="gyn-field" placeholder="Nom du vétérinaire"></label>
+                        <label>Téléphone vétérinaire<input id="gyn-vet-phone" class="gyn-field" type="tel"></label>
+                        <label>Clinique vétérinaire<input id="gyn-clinic" class="gyn-field" placeholder="Nom / adresse"></label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label>Antécédents gynécologiques<textarea id="gyn-history" rows="2" class="gyn-field" placeholder="Infections, métrite, kystes, difficultés de conception, avortements…"></textarea></label>
+                        <label>Observations générales<textarea id="gyn-general-notes" rows="2" class="gyn-field" placeholder="Particularités, traitements au long cours, précautions…"></textarea></label>
+                    </div>
+                </section>
+                <section class="space-y-3">
+                    <h4 class="font-bold text-sm text-pink-900 border-b border-pink-100 pb-2">2. Situation reproductive et cycle</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Statut reproductif<select id="gyn-status" class="gyn-field"><option value="Non renseigné">Non renseigné</option><option>Au repos</option><option>En suivi de chaleurs</option><option>À la reproduction</option><option>Saillie réalisée</option><option>Insémination réalisée</option><option>Gestante</option><option>Suitée</option><option>Vide</option><option>Retrait de la reproduction</option></select></label>
+                        <label>Dernières chaleurs - début<input id="gyn-heat-start" type="date" class="gyn-field"></label>
+                        <label>Dernières chaleurs - fin<input id="gyn-heat-end" type="date" class="gyn-field"></label>
+                        <label>Durée habituelle du cycle (jours)<input id="gyn-cycle" type="number" min="0" class="gyn-field" placeholder="Ex. 21"></label>
+                        <label>Comportement / signes observés<input id="gyn-heat-signs" class="gyn-field" placeholder="Signes de chaleurs, intensité…"></label>
+                        <label>Suivi ovarien / utérin<input id="gyn-ovary" class="gyn-field" placeholder="Échographie, follicule, œdème…"></label>
+                    </div>
+                </section>
+                <section class="space-y-3">
+                    <h4 class="font-bold text-sm text-pink-900 border-b border-pink-100 pb-2">3. Saillie ou insémination</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Mode de reproduction<select id="gyn-method" class="gyn-field"><option value="">Non renseigné</option><option>Saillie naturelle</option><option>Insémination fraîche</option><option>Insémination réfrigérée</option><option>Insémination congelée</option><option>Transfert d'embryon</option></select></label>
+                        <label>Étalon / donneur<input id="gyn-stallion" class="gyn-field" placeholder="Nom de l'étalon"></label>
+                        <label>Identification de l'étalon<input id="gyn-stallion-id" class="gyn-field" placeholder="SIRE / UELN"></label>
+                        <label>Date de saillie / IA<input id="gyn-breeding-date" type="date" class="gyn-field"></label>
+                        <label>Dates complémentaires<input id="gyn-breeding-extra" class="gyn-field" placeholder="Autres dates / tentatives"></label>
+                        <label>Centre / lieu de reproduction<input id="gyn-breeding-place" class="gyn-field" placeholder="Lieu / responsable"></label>
+                    </div>
+                    <label>Lots, doses, certificat et détails<textarea id="gyn-breeding-notes" rows="2" class="gyn-field" placeholder="N° de paillettes, lot, provenance, constat de saillie, documents…"></textarea></label>
+                </section>
+                <section class="space-y-3">
+                    <h4 class="font-bold text-sm text-pink-900 border-b border-pink-100 pb-2">4. Diagnostic et suivi de gestation</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Date du diagnostic<input id="gyn-diagnosis-date" type="date" class="gyn-field"></label>
+                        <label>Résultat du diagnostic<select id="gyn-diagnosis" class="gyn-field"><option value="">Non renseigné</option><option>Gestante</option><option>Vide</option><option>À contrôler</option><option>Résultat incertain</option></select></label>
+                        <label>Date du prochain contrôle<input id="gyn-next-check" type="date" class="gyn-field"></label>
+                        <label>Date estimée du terme<input id="gyn-due-date" type="date" class="gyn-field"></label>
+                        <label>Vétérinaire ayant réalisé le contrôle<input id="gyn-check-vet" class="gyn-field"></label>
+                        <label>Nombre de fœtus / constat<input id="gyn-fetus" class="gyn-field" placeholder="Constat vétérinaire"></label>
+                    </div>
+                    <label>Échographies, contrôles et résultats<textarea id="gyn-pregnancy-notes" rows="3" class="gyn-field" placeholder="Date, stade, résultat, évolution, recommandations du vétérinaire…"></textarea></label>
+                </section>
+                <section class="space-y-3">
+                    <h4 class="font-bold text-sm text-pink-900 border-b border-pink-100 pb-2">5. Mise-bas et période post-partum</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label>Date réelle de mise-bas<input id="gyn-foaling-date" type="date" class="gyn-field"></label>
+                        <label>Sexe du poulain<input id="gyn-foal-sex" class="gyn-field" placeholder="Mâle / femelle"></label>
+                        <label>Nom du poulain<input id="gyn-foal-name" class="gyn-field"></label>
+                        <label>Poids / état à la naissance<input id="gyn-foal-condition" class="gyn-field" placeholder="Si connu"></label>
+                        <label>Délivrance<select id="gyn-placenta" class="gyn-field"><option value="">Non renseigné</option><option>Normale</option><option>Retardée</option><option>Incomplète / anomalie</option><option>Vétérinaire sollicité</option></select></label>
+                        <label>Contrôle post-partum prévu<input id="gyn-post-check" type="date" class="gyn-field"></label>
+                    </div>
+                    <label>Déroulement de la mise-bas et suites<textarea id="gyn-foaling-notes" rows="3" class="gyn-field" placeholder="Déroulement, assistance, placenta, colostrum, complications éventuelles, consignes vétérinaires…"></textarea></label>
+                </section>
+                <section class="space-y-3">
+                    <h4 class="font-bold text-sm text-pink-900 border-b border-pink-100 pb-2">6. Examens, traitements et interventions</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label>Examens / prélèvements<textarea id="gyn-exams" rows="3" class="gyn-field" placeholder="Date, type d'examen, résultats, laboratoire…"></textarea></label>
+                        <label>Traitements / interventions<textarea id="gyn-treatments" rows="3" class="gyn-field" placeholder="Date, produit, dose prescrite, durée, voie, vétérinaire…"></textarea></label>
+                    </div>
+                    <label>Journal chronologique des visites et observations<textarea id="gyn-journal" rows="5" class="gyn-field" placeholder="Une entrée par ligne : date — motif — constat — décision / prochain contrôle."></textarea></label>
+                    <label>Documents / références (liens ou noms de fichiers)<textarea id="gyn-documents" rows="2" class="gyn-field" placeholder="Compte-rendu, échographie, analyses, certificat…"></textarea></label>
+                </section>
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900">Cette fiche sert à centraliser l'historique et les rendez-vous. Les diagnostics, traitements et décisions de reproduction doivent être confirmés et prescrits par le vétérinaire.</div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100 sticky bottom-0 bg-white">
+                    <button type="button" onclick="closeModal('modal-gynecology')" class="px-4 py-2 rounded-xl border border-gray-300 text-haras-greyDark hover:bg-gray-50 font-medium">Fermer</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-pink-800 hover:bg-pink-900 text-white font-semibold shadow-sm">Enregistrer la fiche gynécologique</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <style>
+        .gyn-field { display:block; width:100%; margin-top:.3rem; padding:.55rem .65rem; border:1px solid #d1d5db; border-radius:.65rem; background:#fff; color:#3D3D3D; font-size:12px; }
+        .gyn-field:focus { outline:none; border-color:#9d174d; box-shadow:0 0 0 2px #fce7f3; }
+    </style>
+
     <!-- Modal 4: Add / Edit Horse in Activity -->
     <div id="modal-horse" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden max-h-[92vh] flex flex-col">
@@ -2735,6 +2828,7 @@
                                                     </td>
                                                     <td class="px-3 py-3 text-center">
                                                         <div class="inline-flex items-center gap-1">
+                                                            ${act.id === 'poulinieres' ? `<button type="button" onclick="openGynecologyRecord('${escapeHTML(h.id)}')" title="Fiche gynécologique" class="p-1.5 rounded-lg text-pink-800 hover:bg-pink-50 transition"><i data-lucide="clipboard-heart" class="w-3.5 h-3.5"></i></button>` : ''}
                                                             <button type="button" onclick="openHorseModal('${escapeHTML(h.id)}')" title="Modifier" class="p-1.5 rounded-lg text-haras-grey hover:text-haras-red hover:bg-haras-redLight transition">
                                                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                                             </button>
@@ -2845,6 +2939,47 @@
             showToast(`Activité "${act.nom}" supprimée`);
         }
 
+        const GYNECOLOGY_FIELDS = ['race','birth','sire','vet','vet-phone','clinic','history','general-notes','status','heat-start','heat-end','cycle','heat-signs','ovary','method','stallion','stallion-id','breeding-date','breeding-extra','breeding-place','breeding-notes','diagnosis-date','diagnosis','next-check','due-date','check-vet','fetus','pregnancy-notes','foaling-date','foal-sex','foal-name','foal-condition','placenta','post-check','foaling-notes','exams','treatments','journal','documents'];
+        function ensureGynecologyRecord(horse) {
+            if (!Array.isArray(state.gynecologyRecords)) state.gynecologyRecords = [];
+            let record = state.gynecologyRecords.find(r => r.horseId === horse.id);
+            if (!record) {
+                record = { horseId: horse.id, horseName: horse.nom, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+                state.gynecologyRecords.push(record);
+            }
+            record.horseName = horse.nom;
+            return record;
+        }
+        function openGynecologyRecord(horseId) {
+            const horse = state.horses.find(h => h.id === horseId && h.activiteId === 'poulinieres');
+            if (!horse) { showToast('Cette fiche est réservée aux juments de l’activité Poulinières'); return; }
+            const record = ensureGynecologyRecord(horse);
+            document.getElementById('gynecology-horse-id').value = horse.id;
+            document.getElementById('gynecology-horse-label').textContent = horse.nom + ' — ' + (horse.proprio || 'Propriétaire non renseigné');
+            GYNECOLOGY_FIELDS.forEach(key => {
+                const input = document.getElementById('gyn-' + key);
+                if (input) input.value = record[key] ?? '';
+            });
+            document.getElementById('modal-gynecology').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+        function saveGynecologyRecord(event) {
+            event.preventDefault();
+            const horseId = document.getElementById('gynecology-horse-id').value;
+            const horse = state.horses.find(h => h.id === horseId);
+            if (!horse) return;
+            const record = ensureGynecologyRecord(horse);
+            GYNECOLOGY_FIELDS.forEach(key => {
+                const input = document.getElementById('gyn-' + key);
+                if (input) record[key] = input.value.trim();
+            });
+            record.updatedAt = new Date().toISOString();
+            saveState();
+            closeModal('modal-gynecology');
+            renderAll();
+            showToast('Fiche gynécologique de "' + horse.nom + '" enregistrée');
+        }
+
         function openHorseModal(horseId = null, defaultActId = null) {
             const modal = document.getElementById('modal-horse');
             const title = document.getElementById('modal-horse-title');
@@ -2952,14 +3087,17 @@
                         nom, proprio, activiteId, dateEntree, dateEcheance, dateSortie,
                         dateMarechal, dateVaccin, dateVermifuge, jumentPleine, dateTerme, tarifPerso, notes
                     });
+                    if (activiteId === 'poulinieres') ensureGynecologyRecord(h);
                 }
                 showToast(`Fiche de "${nom}" mise à jour`);
             } else {
-                state.horses.push({
+                const newHorse = {
                     id: 'h-' + Date.now(),
                     nom, proprio, activiteId, dateEntree, dateEcheance, dateSortie,
                     dateMarechal, dateVaccin, dateVermifuge, jumentPleine, dateTerme, tarifPerso, notes
-                });
+                };
+                state.horses.push(newHorse);
+                if (activiteId === 'poulinieres') ensureGynecologyRecord(newHorse);
                 logHorseMovement({
                     dateEntree: dateEntree || new Date().toISOString().split('T')[0],
                     dateEcheance: dateEcheance || '',
