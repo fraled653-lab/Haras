@@ -3403,22 +3403,26 @@
                 });
             });
 
-            (state.targetHorses || []).forEach(h => {
-                [
-                    { type: 'marechal', label: 'Maréchal-ferrant', date: h.dateMarechal },
-                    { type: 'vaccin', label: 'Vaccin', date: h.dateVaccin },
-                    { type: 'vermifuge', label: 'Vermifuge', date: h.dateVermifuge }
-                ].forEach(c => {
-                    if (!c.date) return;
-                    const diff = getDaysDiffFromToday(c.date);
-                    if (diff !== null && diff <= 30) alerts.push({
-                        source: 'targetHorse', id: h.id, severity: diff < 0 ? 'high' : 'medium',
-                        badge: diff < 0 ? `En retard (${Math.abs(diff)} j)` : (diff === 0 ? "Aujourd'hui !" : `Dans ${diff} j`),
-                        type: c.type, chevalNom: `${h.nom} (fictif)`, dateEcheance: c.date,
-                        detail: `TEST — ${c.label} prévu le ${formatDateFR(c.date)} · Effectif visé`
+            // Les alertes des chevaux fictifs ne sont pertinentes qu'en mode Objectif.
+            // En mode Actuel, seules les alertes des chevaux réels et des mouvements sont affichées.
+            if (state.scenarioMode === 'objectif') {
+                (state.targetHorses || []).forEach(h => {
+                    [
+                        { type: 'marechal', label: 'Maréchal-ferrant', date: h.dateMarechal },
+                        { type: 'vaccin', label: 'Vaccin', date: h.dateVaccin },
+                        { type: 'vermifuge', label: 'Vermifuge', date: h.dateVermifuge }
+                    ].forEach(c => {
+                        if (!c.date) return;
+                        const diff = getDaysDiffFromToday(c.date);
+                        if (diff !== null && diff <= 30) alerts.push({
+                            source: 'targetHorse', id: h.id, severity: diff < 0 ? 'high' : 'medium',
+                            badge: diff < 0 ? `En retard (${Math.abs(diff)} j)` : (diff === 0 ? "Aujourd'hui !" : `Dans ${diff} j`),
+                            type: c.type, chevalNom: `${h.nom} (fictif)`, dateEcheance: c.date,
+                            detail: `TEST — ${c.label} prévu le ${formatDateFR(c.date)} · Effectif visé`
+                        });
                     });
                 });
-            });
+            }
 
             return alerts.sort((a, b) => (a.dateEcheance || '').localeCompare(b.dateEcheance || ''));
         }
