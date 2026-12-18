@@ -886,7 +886,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block font-semibold text-haras-greyDark mb-1">Activité affectée *</label>
-                        <select id="horse-activite" class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:border-haras-red bg-white"></select>
+                        <select id="horse-activite" onchange="toggleHorsePregnancyFields()" class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:border-haras-red bg-white"></select>
                     </div>
                     <div>
                         <label class="block font-semibold text-haras-greyDark mb-1">Tarif mensuel appliqué (€/mois)</label>
@@ -2884,13 +2884,14 @@
             const checkbox = document.getElementById('horse-jument-pleine');
             const dateInput = document.getElementById('horse-date-terme');
             if (!sexInput || !section || !checkbox || !dateInput) return;
-            const isMare = sexInput.value === 'jument';
-            section.classList.toggle('hidden', !isMare);
-            if (!isMare) {
+            const activityInput = document.getElementById('horse-activite');
+            const isBroodmare = sexInput.value === 'jument' && activityInput && activityInput.value === 'poulinieres';
+            section.classList.toggle('hidden', !isBroodmare);
+            if (!isBroodmare) {
                 checkbox.checked = false;
                 dateInput.value = '';
             }
-            dateInput.disabled = !isMare || !checkbox.checked;
+            dateInput.disabled = !isBroodmare || !checkbox.checked;
             dateInput.classList.toggle('bg-gray-100', dateInput.disabled);
             dateInput.classList.toggle('bg-white', !dateInput.disabled);
             if (!checkbox.checked) dateInput.value = '';
