@@ -927,6 +927,21 @@
                     </div>
                 </div>
 
+                <div class="bg-pink-50/60 p-3.5 rounded-xl border border-pink-200 space-y-3">
+                    <div class="font-semibold text-pink-900 flex items-center gap-1.5">
+                        <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+                        <span>Suivi reproduction</span>
+                    </div>
+                    <label class="inline-flex items-center gap-2 font-medium text-haras-greyDark cursor-pointer">
+                        <input type="checkbox" id="horse-jument-pleine" onchange="toggleHorsePregnancyFields()" class="h-4 w-4 rounded border-gray-300 text-haras-red focus:ring-haras-red">
+                        Jument pleine
+                    </label>
+                    <div>
+                        <label class="block text-[11px] font-medium text-pink-900 mb-1">Date prévue du terme</label>
+                        <input type="date" id="horse-date-terme" disabled class="w-full sm:w-1/2 px-2.5 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:border-haras-red bg-gray-100 disabled:opacity-60">
+                    </div>
+                </div>
+
                 <div>
                     <label class="block font-semibold text-haras-greyDark mb-1">Notes sanitaires / Alimentation / Suivi</label>
                     <textarea id="horse-notes" rows="2" placeholder="ex: Ration matin/soir 3L, ferrure antérieurs..." class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:border-haras-red"></textarea>
@@ -2837,6 +2852,9 @@
                 document.getElementById('horse-date-marechal').value = h.dateMarechal || '';
                 document.getElementById('horse-date-vaccin').value = h.dateVaccin || '';
                 document.getElementById('horse-date-vermifuge').value = h.dateVermifuge || '';
+                document.getElementById('horse-jument-pleine').checked = !!h.jumentPleine;
+                document.getElementById('horse-date-terme').value = h.dateTerme || '';
+                toggleHorsePregnancyFields();
                 document.getElementById('horse-tarif-perso').value = h.tarifPerso !== null && h.tarifPerso !== undefined ? h.tarifPerso : '';
                 document.getElementById('horse-notes').value = h.notes || '';
             } else {
@@ -2845,8 +2863,19 @@
                 document.getElementById('horse-id').value = '';
                 selectAct.value = defaultActId || state.selectedActivityId;
                 document.getElementById('horse-date').value = new Date().toISOString().split('T')[0];
+                toggleHorsePregnancyFields();
             }
             modal.classList.remove('hidden');
+        }
+
+        function toggleHorsePregnancyFields() {
+            const checkbox = document.getElementById('horse-jument-pleine');
+            const dateInput = document.getElementById('horse-date-terme');
+            if (!checkbox || !dateInput) return;
+            dateInput.disabled = !checkbox.checked;
+            dateInput.classList.toggle('bg-gray-100', !checkbox.checked);
+            dateInput.classList.toggle('bg-white', checkbox.checked);
+            if (!checkbox.checked) dateInput.value = '';
         }
 
         function syncActivityCountFromRoster(actId) {
@@ -2867,6 +2896,8 @@
             const dateMarechal = document.getElementById('horse-date-marechal').value;
             const dateVaccin = document.getElementById('horse-date-vaccin').value;
             const dateVermifuge = document.getElementById('horse-date-vermifuge').value;
+            const jumentPleine = document.getElementById('horse-jument-pleine').checked;
+            const dateTerme = jumentPleine ? document.getElementById('horse-date-terme').value : '';
             const tarifRaw = document.getElementById('horse-tarif-perso').value;
             const tarifPerso = tarifRaw !== '' ? Math.max(0, parseFloat(tarifRaw) || 0) : null;
             const notes = document.getElementById('horse-notes').value.trim();
@@ -2896,7 +2927,7 @@
                     }
                     Object.assign(h, {
                         nom, proprio, activiteId, dateEntree, dateEcheance, dateSortie,
-                        dateMarechal, dateVaccin, dateVermifuge, tarifPerso, notes
+                        dateMarechal, dateVaccin, dateVermifuge, jumentPleine, dateTerme, tarifPerso, notes
                     });
                 }
                 showToast(`Fiche de "${nom}" mise à jour`);
@@ -2904,7 +2935,7 @@
                 state.horses.push({
                     id: 'h-' + Date.now(),
                     nom, proprio, activiteId, dateEntree, dateEcheance, dateSortie,
-                    dateMarechal, dateVaccin, dateVermifuge, tarifPerso, notes
+                    dateMarechal, dateVaccin, dateVermifuge, jumentPleine, dateTerme, tarifPerso, notes
                 });
                 logHorseMovement({
                     dateEntree: dateEntree || new Date().toISOString().split('T')[0],
