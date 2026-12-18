@@ -2900,6 +2900,10 @@
             const dateInput = document.getElementById('horse-date-terme');
             if (!sexInput || !section || !checkbox || !dateInput) return;
             const activityInput = document.getElementById('horse-activite');
+            // L'activité Poulinières est réservée aux juments : le sexe est automatiquement ajusté.
+            if (activityInput && activityInput.value === 'poulinieres') {
+                sexInput.value = 'jument';
+            }
             const isBroodmare = sexInput.value === 'jument' && activityInput && activityInput.value === 'poulinieres';
             section.classList.toggle('hidden', !isBroodmare);
             if (!isBroodmare) {
